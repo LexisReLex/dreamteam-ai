@@ -80,17 +80,6 @@ const PLANS = [
   },
 ];
 
-// ─── Comparison table data ────────────────────────────────────────────────────
-
-const COMPARISON = [
-  { feature: "Nederlandse interface", dreamteam: true, sintra: false, chatgpt: false },
-  { feature: "Gespecialiseerde personas", dreamteam: true, sintra: true, chatgpt: false },
-  { feature: "Taakbeheer (Kanban)", dreamteam: true, sintra: false, chatgpt: false },
-  { feature: "Meertalig (5 talen)", dreamteam: true, sintra: "Beperkt", chatgpt: false },
-  { feature: "Prijs", dreamteam: "€49/mnd", sintra: "$39/mnd", chatgpt: "$20/mnd" },
-  { feature: "Ondernemer-gericht", dreamteam: "✓✓", sintra: "✓", chatgpt: false },
-];
-
 // ─── FAQ data ─────────────────────────────────────────────────────────────────
 
 const FAQS = [
@@ -277,62 +266,6 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
         <p className="text-center text-sm text-muted-foreground">
           14 dagen gratis proberen · Geen creditcard nodig · Opzeggen wanneer je wilt
         </p>
-      </div>
-    </section>
-  );
-}
-
-// ─── Comparison table (shared) ───────────────────────────────────────────────
-
-export function ComparisonSection() {
-  function CellValue({ value }: { value: boolean | string }) {
-    if (value === true) return <Check className="w-5 h-5 text-green-400 mx-auto" />;
-    if (value === false) return <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />;
-    return <span className="text-sm">{value}</span>;
-  }
-
-  return (
-    <section className="py-24 relative">
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold gradient-text mb-4" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-            Waarom DreamTeam?
-          </h2>
-          <p className="text-muted-foreground">Bekijk hoe DreamTeam zich verhoudt tot de alternatieven.</p>
-        </div>
-
-        <div className="glass-card rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-[rgba(15,22,40,0.9)]">
-                  <th className="text-left px-6 py-4 text-muted-foreground font-medium">Feature</th>
-                  <th className="px-6 py-4 text-center">
-                    <span className="gradient-text font-bold" style={{ fontFamily: "'Clash Display', sans-serif" }}>DreamTeam</span>
-                  </th>
-                  <th className="px-6 py-4 text-center text-muted-foreground font-medium">Sintra.AI</th>
-                  <th className="px-6 py-4 text-center text-muted-foreground font-medium">ChatGPT Plus</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON.map((row, i) => (
-                  <tr key={row.feature} className={i % 2 === 0 ? "bg-[rgba(255,255,255,0.01)]" : ""}>
-                    <td className="px-6 py-3.5 text-foreground/80">{row.feature}</td>
-                    <td className="px-6 py-3.5 text-center bg-[rgba(59,130,246,0.04)] font-medium text-foreground">
-                      <CellValue value={row.dreamteam} />
-                    </td>
-                    <td className="px-6 py-3.5 text-center text-muted-foreground">
-                      <CellValue value={row.sintra} />
-                    </td>
-                    <td className="px-6 py-3.5 text-center text-muted-foreground">
-                      <CellValue value={row.chatgpt} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -680,9 +613,6 @@ export default function Landing() {
       {/* ── Pricing ── */}
       <PricingSection />
 
-      {/* ── Comparison ── */}
-      <ComparisonSection />
-
       {/* ── FAQ ── */}
       <section id="faq" className="py-24 relative" style={{ background: "rgba(15,22,40,0.25)" }}>
         <div className="max-w-3xl mx-auto px-6">
@@ -785,7 +715,7 @@ export default function Landing() {
           </div>
 
           <div className="border-t border-[rgba(59,130,246,0.08)] pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>© 2026 DreamTeam. Alle rechten voorbehouden. · KvK: 12345678 · BTW: NL123456789B01</p>
+            <p>© 2026 DreamTeam. Alle rechten voorbehouden.</p>
             <p>Gebouwd met ❤️ in Nederland</p>
           </div>
         </div>

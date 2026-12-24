@@ -319,7 +319,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // POST /api/loops
-  app.post("/api/loops", (req, res) => {
+  app.post("/api/loops", guard, (req, res) => {
     const result = insertLoopSchema.safeParse(req.body);
     if (!result.success) return res.status(400).json({ error: result.error.flatten() });
     if (!storage.getAgent(result.data.agentId)) return res.status(400).json({ error: "Agent niet gevonden" });
@@ -334,8 +334,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // PATCH /api/loops/:id  (naam, objective, cadence, level, enabled)
   const loopUpdateSchema = insertLoopSchema.partial().omit({ agentId: true });
-  app.patch("/api/loops/:id", (req, res) => {
-    const id = parseInt(req.params.id);
+  app.patch("/api/loops/:id", guard, (req, res) => {
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: "Ongeldig loop ID" });
     const loop = storage.getLoop(id);
     if (!loop) return res.status(404).json({ error: "Loop niet gevonden" });
@@ -357,8 +357,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // DELETE /api/loops/:id
-  app.delete("/api/loops/:id", (req, res) => {
-    const id = parseInt(req.params.id);
+  app.delete("/api/loops/:id", guard, (req, res) => {
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: "Ongeldig loop ID" });
     if (!storage.getLoop(id)) return res.status(404).json({ error: "Loop niet gevonden" });
     storage.deleteLoop(id);
@@ -379,7 +379,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // GET /api/loops/:id/runs
   app.get("/api/loops/:id/runs", (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id));
     if (isNaN(id)) return res.status(400).json({ error: "Ongeldig loop ID" });
     if (!storage.getLoop(id)) return res.status(404).json({ error: "Loop niet gevonden" });
     res.json(storage.getLoopRuns(id, 20));
@@ -389,7 +389,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   // GET /api/agents/:id/memory — persona (L3) + herinneringen (L1), white-box.
   app.get("/api/agents/:id/memory", (req, res) => {
-    const agentId = parseInt(req.params.id);
+    const agentId = parseInt(String(req.params.id));
     if (isNaN(agentId)) return res.status(400).json({ error: "Ongeldig agent ID" });
     if (!storage.getAgent(agentId)) return res.status(404).json({ error: "Agent niet gevonden" });
     const persona = storage.getPersona(agentId);
@@ -412,9 +412,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // DELETE /api/agents/:id/memory/:memId — vergeet één herinnering.
-  app.delete("/api/agents/:id/memory/:memId", (req, res) => {
-    const agentId = parseInt(req.params.id);
-    const memId = parseInt(req.params.memId);
+  app.delete("/api/agents/:id/memory/:memId", guard, (req, res) => {
+    const agentId = parseInt(String(req.params.id));
+    const memId = parseInt(String(req.params.memId));
     if (isNaN(agentId) || isNaN(memId)) return res.status(400).json({ error: "Ongeldig ID" });
     const mem = storage.getMemory(memId);
     if (!mem || mem.agentId !== agentId) return res.status(404).json({ error: "Herinnering niet gevonden" });
@@ -424,8 +424,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   // DELETE /api/agents/:id/memory — wis het volledige geheugen van deze agent.
-  app.delete("/api/agents/:id/memory", (req, res) => {
-    const agentId = parseInt(req.params.id);
+  app.delete("/api/agents/:id/memory", guard, (req, res) => {
+    const agentId = parseInt(String(req.params.id));
     if (isNaN(agentId)) return res.status(400).json({ error: "Ongeldig agent ID" });
     if (!storage.getAgent(agentId)) return res.status(404).json({ error: "Agent niet gevonden" });
     // Wist L1 + L3 én verzet de extractie-watermark, anders komen de gewiste

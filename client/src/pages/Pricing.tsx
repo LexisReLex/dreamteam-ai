@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
-import { PricingSection, ComparisonSection } from "./Landing";
+import { PricingSection } from "./Landing";
 
 // Logo (duplicated here to keep the page self-contained without circular imports)
 function Logo() {
@@ -97,15 +97,13 @@ export default function Pricing() {
       {/* Pricing cards (reused from Landing) */}
       <PricingSection showHeader={false} />
 
-      {/* Comparison table (reused from Landing) */}
-      <ComparisonSection />
 
       {/* Footer strip */}
       <footer
         className="border-t border-[rgba(59,130,246,0.1)] py-8 text-center text-xs text-muted-foreground"
         style={{ background: "rgba(5,8,16,0.9)" }}
       >
-        <p>© 2026 DreamTeam. Alle rechten voorbehouden. · KvK: 12345678 · BTW: NL123456789B01</p>
+        <p>© 2026 DreamTeam. Alle rechten voorbehouden.</p>
         <p className="mt-1">Gebouwd met ❤️ in Nederland</p>
       </footer>
     </div>
