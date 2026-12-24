@@ -6,6 +6,9 @@ import { useParams, Link } from "wouter";
 function Prose({ children }: { children: React.ReactNode }) {
   return (
     <div className="prose-legal space-y-6 text-[#e2e8f0]/80 text-sm leading-relaxed">
+      <p className="rounded-lg border border-yellow-400/40 p-3 text-yellow-300">
+        Concept, nog niet geldig. DreamTeam is in ontwikkeling: genoemde functies en partijen zijn nog niet allemaal in gebruik.
+      </p>
       {children}
     </div>
   );

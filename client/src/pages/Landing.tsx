@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import {
   Megaphone, TrendingUp, FileText, BarChart2, HeadphonesIcon,
   Coins, Users, Lightbulb, Globe, Bot,
-  ChevronDown, ChevronUp, Star, Check, X, ArrowRight, Zap, Shield, Clock, Languages, Brain, Rocket
+  ChevronDown, ChevronUp, Check, X, ArrowRight, Zap, Shield, Clock, Languages, Brain, Rocket
 } from "lucide-react";
 
 // ─── Agent data ─────────────────────────────────────────────────────────────
@@ -85,7 +85,6 @@ const PLANS = [
 const COMPARISON = [
   { feature: "Nederlandse interface", dreamteam: true, sintra: false, chatgpt: false },
   { feature: "Gespecialiseerde personas", dreamteam: true, sintra: true, chatgpt: false },
-  { feature: "GDPR EU-servers", dreamteam: true, sintra: false, chatgpt: false },
   { feature: "Taakbeheer (Kanban)", dreamteam: true, sintra: false, chatgpt: false },
   { feature: "Meertalig (5 talen)", dreamteam: true, sintra: "Beperkt", chatgpt: false },
   { feature: "Prijs", dreamteam: "€49/mnd", sintra: "$39/mnd", chatgpt: "$20/mnd" },
@@ -97,11 +96,11 @@ const COMPARISON = [
 const FAQS = [
   {
     q: "Hoe werken de AI-agents?",
-    a: "Elke agent is een gespecialiseerde AI op basis van Claude van Anthropic, gefinetuned op een specifiek vakgebied. Ze onthouden context van jullie gesprekken en worden steeds beter in hun rol.",
+    a: "Elke agent is een gespecialiseerde AI op basis van Claude van Anthropic, ingericht voor een specifiek vakgebied. Ze onthouden context van jullie gesprekken.",
   },
   {
     q: "Is mijn data veilig?",
-    a: "Ja. Wij gebruiken EU-servers en zijn volledig GDPR-compliant. Jouw gegevens worden nooit gebruikt voor het trainen van externe AI-modellen en blijven altijd jouw eigendom.",
+    a: "DreamTeam is nog in ontwikkeling. Voor de lancering leggen we vast waar je gegevens staan en welke partijen ze verwerken.",
   },
   {
     q: "Kan ik opzeggen?",
@@ -546,34 +545,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Social Proof Bar ── */}
-      <section className="py-12 border-y border-[rgba(59,130,246,0.08)]" style={{ background: "rgba(15,22,40,0.4)" }}>
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-8">
-          <div className="flex items-center gap-3">
-            <div className="flex">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-              ))}
-            </div>
-            <span className="text-sm text-muted-foreground">
-              <span className="text-foreground font-medium">4.9/5</span> — Vertrouwd door{" "}
-              <span className="text-foreground font-medium">500+ Nederlandse ondernemers</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap justify-center">
-            {["Kapper & Co", "TechStart NL", "De Groene Winkel", "Hofmann Advies"].map((name) => (
-              <span
-                key={name}
-                className="px-3 py-1.5 rounded-full text-xs font-medium border border-[rgba(59,130,246,0.15)] text-muted-foreground bg-[rgba(59,130,246,0.05)]"
-              >
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── Features ── */}
       <section className="py-24 relative">
         <div className="orb-purple w-96 h-96 top-0 right-0 opacity-20" />
@@ -591,7 +562,7 @@ export default function Landing() {
             {[
               { icon: Bot, color: "#3b82f6", title: "10 Gespecialiseerde Agents", desc: "Elk getraind op jouw vakgebied. Van marketing tot finance — altijd de juiste expert." },
               { icon: Clock, color: "#8b5cf6", title: "Altijd beschikbaar", desc: "24/7, geen wachttijd, direct antwoord. Jouw team slaapt nooit." },
-              { icon: Shield, color: "#34d399", title: "GDPR by design", desc: "EU-servers, jouw data blijft jouw data. Geen gedeeld model, geen datarisico." },
+              { icon: Shield, color: "#34d399", title: "Privacy", desc: "We leggen voor de lancering vast waar je gegevens staan en wie ze verwerkt." },
               { icon: Languages, color: "#f472b6", title: "Meertalig", desc: "NL, EN, DE, FR, ES. Spreek je klanten aan in hun eigen taal." },
               { icon: Brain, color: "#fbbf24", title: "Persoonlijk geheugen", desc: "Agents onthouden context van gesprekken en worden steeds beter in hun rol." },
               { icon: Rocket, color: "#60a5fa", title: "Direct inzetbaar", desc: "Geen setup, geen training, geen IT-afdeling nodig. Gewoon inloggen en starten." },
@@ -708,67 +679,6 @@ export default function Landing() {
 
       {/* ── Pricing ── */}
       <PricingSection />
-
-      {/* ── Testimonials ── */}
-      <section className="py-24 relative" style={{ background: "rgba(15,22,40,0.25)" }}>
-        <div className="orb-purple w-96 h-96 -bottom-24 left-1/2 opacity-15" />
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold gradient-text mb-4" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-              Wat ondernemers zeggen
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                quote: "Als zzp'er had ik altijd moeite met marketing. Nova heeft me in 1 week een complete contentkalender gegeven.",
-                name: "Marieke van den Berg",
-                role: "Fotograaf",
-                avatar: "M",
-                color: "#f472b6",
-              },
-              {
-                quote: "Rex coacht me wekelijks door mijn salespipeline. Mijn omzet is in 3 maanden met 40% gestegen.",
-                name: "Daan Hofmann",
-                role: "Sales Consultant",
-                avatar: "D",
-                color: "#3b82f6",
-              },
-              {
-                quote: "Finn heeft mijn cashflow-probleem opgelost voordat ik het zelf doorhad.",
-                name: "Fatima El Amrani",
-                role: "Webshop eigenaar",
-                avatar: "F",
-                color: "#fbbf24",
-              },
-            ].map(({ quote, name, role, avatar, color }) => (
-              <div key={name} className="glass-card rounded-2xl p-7 flex flex-col gap-5">
-                <div className="flex">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1">
-                  &ldquo;{quote}&rdquo;
-                </p>
-                <div className="flex items-center gap-3 pt-2 border-t border-[rgba(59,130,246,0.08)]">
-                  <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
-                    style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}
-                  >
-                    {avatar}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{name}</p>
-                    <p className="text-xs text-muted-foreground">{role}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── Comparison ── */}
       <ComparisonSection />
