@@ -53,7 +53,7 @@ Types en zod-schema's.
   - `regels`: hoofdproduct (aantal keer prijs), elk gekozen actief kassakoopje (altijd aantal 1), eventueel de eenmalige startprijs. Elke regel: `soort` (`HOOFD`, `KASSAKOOPJE`, `START`), `naam`, `aantal`, `stukprijsCenten`, `btwTarief`, `regelTotaalCenten`, `kortingCenten` (toegewezen deel), en de btw-splitsing na korting.
   - `subtotaalCenten` (som regels voor korting), `kortingCenten`, `btw` (overzicht per tarief), `totaalExclCenten`, `totaalBtwCenten`, `totaalInclCenten`.
   - Het te betalen bedrag is altijd `totaalInclCenten`.
-  - Bij `ABONNEMENT` met `proefDagen > 0`: `nuTeBetalenCenten` is alleen de eenmalige startprijs (of 0), en `eersteIncassoOp` is `nu` plus de proefdagen. Zonder proef: nu het eerste termijnbedrag plus start.
+  - Bij `ABONNEMENT` met `proefDagen > 0`: `nuTeBetalenCenten` is alles wat eenmalig is, dus de startprijs plus de gekozen kassakoopjes incl. btw (of 0), en `eersteIncassoOp` is `nu` plus de proefdagen. Zonder proef: nu het eerste termijnbedrag plus start.
   - Bij `TERMIJNEN`: `termijnen` is een lijst van bedragen die samen exact het totaal (plus toeslag) zijn; een rest gaat in de eerste termijn. `nuTeBetalenCenten` is de eerste termijn.
 - Fouten: onbekend of inactief aanbod (`AANBOD_NIET_BESCHIKBAAR`), aantal boven `maxAantal` of onder 1 (`ONGELDIG_AANTAL`), onbekend of inactief kassakoopje (`KASSAKOOPJE_NIET_BESCHIKBAAR`), dubbel kassakoopje (`ONGELDIGE_INVOER`), ongeldige code (`KORTINGSCODE_ONGELDIG` met de reden), afwijkend verwacht totaal (`TOTAAL_GEWIJZIGD`).
 - Een totaal van 0 is toegestaan (volledige korting of gratis proef) en geeft `nuTeBetalenCenten = 0`.
@@ -102,3 +102,18 @@ Klaar is: `npm run typecheck` zonder fouten, `npm test` groen, dekking van regel
 ## Buiten deze versie
 
 Echte Mollie-koppeling per verkoper, database (Prisma), de betaalpagina zelf, mail, factuur als pdf, boekhoudkoppeling, EU-btw voor consumenten in andere landen (OSS), btw-verlegging, affiliate-commissie, split-test, automatisch opnieuw proberen van een mislukte incasso.
+
+## Open punten na de eerste bouw (24 dec 2026)
+
+Gevonden bij de bouw en de keuring. Nog niet opgelost; elk punt vraagt een besluit of een vervolgklus.
+
+1. **Termijntoeslag heeft geen btw en geen factuurregel.** De toeslag staat alleen in `termijnen` en als los veld, buiten de totalen. Voor echt gebruik is eerst een fiscaal besluit nodig.
+2. **Factuur bij proef en termijnen dekt de hele bestelling** zodra de eerste betaling binnen is, terwijl dan pas een deel betaald is. Een proef met 0 nu te betalen krijgt geen factuur.
+3. **`totaalInclCenten` is niet altijd het af te schrijven bedrag.** Bij proef en termijnen is dat `nuTeBetalenCenten`.
+4. **`maakUpsellBestelling` controleert zelf geen toestemming of machtiging.** De aanroeper moet eerst `magUpsell` vragen. Ook krijgt de functie geen aanbod-id mee: een verouderde pagina die na "nee" nog "ja" stuurt, neemt de downsell aan tegen een andere prijs dan getoond. Oplossing: een verwacht aanbod-id in de aanroep.
+5. **Volgorde bij gelijktijdige meldingen** is alleen binnen een proces geregeld. Met meer processen moet de database dit afdwingen met een transactie of unieke sleutel; dat houdt ook de factuurnummers sluitend.
+6. **Latere termijnen en verlengingen krijgen geen factuur.** Alleen de eerste betaalde betaling van een bestelling.
+7. **Een terugbetaling maakt geen creditfactuur vanzelf.**
+8. **Korting geldt alleen voor deze bestelling**, niet voor latere incasso's van een abonnement.
+
+Gewijzigd na keuring: tijdens een proef worden kassakoopjes direct afgerekend, samen met de start. In de eerste bouw vielen ze buiten de eerste betaling en werden ze nooit geind.
