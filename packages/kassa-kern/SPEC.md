@@ -35,7 +35,7 @@ Types en zod-schema's.
 - `Verkoper`: `id`, `naam`, `prijsWeergave`, `factuurPrefix` (optioneel), `kvk`, `btwNummer` (optioneel), `adres`.
 - `Aanbod`: `id`, `verkoperId`, `slug`, `naam`, `prijsCenten`, `btwTarief`, `soort` (`EENMALIG`, `ABONNEMENT`, `TERMIJNEN`), `actief`, `maxAantal` (standaard 1), `kassakoopjes: Kassakoopje[]` (maximaal 3), `upsell` (optioneel).
   - Bij `ABONNEMENT`: `interval` (`MAAND` of `JAAR`), optioneel `proefDagen`, optioneel `eenmaligeStartCenten` (bijvoorbeeld inrichtkosten) met eigen btw-tarief.
-  - Bij `TERMIJNEN`: `aantalTermijnen` (2 tot 12), optioneel `termijnToeslagCenten` op het totaal.
+  - Bij `TERMIJNEN`: `aantalTermijnen` (2 tot 12), optioneel `termijnToeslagCenten`: een eigen regel (`TOESLAG`) met het btw-tarief van het product, in de prijsweergave van de verkoper, zonder korting.
 - `Kassakoopje`: `id`, `naam`, `prijsCenten`, `btwTarief`, optioneel `vanPrijsCenten` (doorgestreepte prijs, moet hoger zijn dan `prijsCenten`), `actief`.
 - `Upsell`: `id`, `naam`, `prijsCenten`, `btwTarief`, optioneel `downsell` (zelfde vorm zonder verdere downsell).
 - `valideerAanbod(aanbod)`: controleert de regels hierboven en geeft `KassaFout('ONGELDIG_AANBOD')` met reden.
@@ -53,7 +53,7 @@ Types en zod-schema's.
   - `subtotaalCenten` (som regels voor korting), `kortingCenten`, `btw` (overzicht per tarief), `totaalExclCenten`, `totaalBtwCenten`, `totaalInclCenten`.
   - Het te betalen bedrag is altijd `totaalInclCenten`.
   - Bij `ABONNEMENT` met `proefDagen > 0`: `nuTeBetalenCenten` is alles wat eenmalig is, dus de startprijs plus de gekozen kassakoopjes incl. btw (of 0), en `eersteIncassoOp` is `nu` plus de proefdagen. Zonder proef: nu het eerste termijnbedrag plus start.
-  - Bij `TERMIJNEN`: `termijnen` is een lijst van bedragen die samen exact het totaal (plus toeslag) zijn; een rest gaat in de eerste termijn. `nuTeBetalenCenten` is de eerste termijn.
+  - Bij `TERMIJNEN`: `termijnen` is een lijst van bedragen die samen exact het totaal zijn; een rest gaat in de eerste termijn. `nuTeBetalenCenten` is de eerste termijn.
 - Fouten: onbekend of inactief aanbod (`AANBOD_NIET_BESCHIKBAAR`), aantal boven `maxAantal` of onder 1 (`ONGELDIG_AANTAL`), onbekend of inactief kassakoopje (`KASSAKOOPJE_NIET_BESCHIKBAAR`), dubbel kassakoopje (`ONGELDIGE_INVOER`), ongeldige code (`KORTINGSCODE_ONGELDIG` met de reden), afwijkend verwacht totaal (`TOTAAL_GEWIJZIGD`).
 - Een totaal van 0 is toegestaan (volledige korting of gratis proef) en geeft `nuTeBetalenCenten = 0`.
 
@@ -106,7 +106,7 @@ Echte Mollie-koppeling per verkoper, database (Prisma), de betaalpagina zelf, ma
 
 Gevonden bij de bouw en de keuring. Nog niet opgelost; elk punt vraagt een besluit of een vervolgklus.
 
-1. **Termijntoeslag heeft geen btw en geen factuurregel.** De toeslag staat alleen in `termijnen` en als los veld, buiten de totalen. Voor echt gebruik is eerst een fiscaal besluit nodig.
+1. **Termijntoeslag** telt sinds 24 dec mee als regel met het btw-tarief van het product. Voorzichtige keuze; nog door een boekhouder te bevestigen.
 2. **Factuur bij proef en termijnen dekt de hele bestelling** zodra de eerste betaling binnen is, terwijl dan pas een deel betaald is. Een proef met 0 nu te betalen krijgt geen factuur.
 3. **`totaalInclCenten` is niet altijd het af te schrijven bedrag.** Bij proef en termijnen is dat `nuTeBetalenCenten`.
 4. **`maakUpsellBestelling` controleert zelf geen toestemming of machtiging.** De aanroeper moet eerst `magUpsell` vragen. Ook krijgt de functie geen aanbod-id mee: een verouderde pagina die na "nee" nog "ja" stuurt, neemt de downsell aan tegen een andere prijs dan getoond. Oplossing: een verwacht aanbod-id in de aanroep.

@@ -185,14 +185,31 @@ describe('abonnement en termijnen', () => {
     expect(b.totaalInclCenten).toBe(10000);
   });
 
-  test('termijnen tellen de toeslag mee', () => {
+  test('termijntoeslag is een eigen regel met het btw-tarief van het product', () => {
     const extra = { soort: 'TERMIJNEN', aantalTermijnen: 3, termijnToeslagCenten: 500 };
 
     const b = berekenBestelling(invoer(), gegevens({ aanbod: aanbod(extra) }), nu);
 
+    expect(b.regels.map((r) => [r.soort, r.inclCenten])).toEqual([
+      ['HOOFD', 10000],
+      ['TOESLAG', 500],
+    ]);
+    expect(b.regels[1]?.btwTarief).toBe(b.regels[0]?.btwTarief);
+    expect(b.totaalInclCenten).toBe(10500);
+    expect(b.totaalExclCenten + b.totaalBtwCenten).toBe(10500);
     expect(b.termijnen).toEqual([3500, 3500, 3500]);
-    expect(b.termijnToeslagCenten).toBe(500);
-    expect(b.totaalInclCenten).toBe(10000);
+  });
+
+  test('korting gaat niet over de termijntoeslag', () => {
+    const data = gegevens({
+      aanbod: aanbod({ soort: 'TERMIJNEN', aantalTermijnen: 3, termijnToeslagCenten: 500 }),
+      kortingscode: korting({ waarde: 50 }),
+    });
+
+    const b = berekenBestelling(invoer({ kortingscode: 'KERST' }), data, nu);
+
+    expect(b.kortingCenten).toBe(5000);
+    expect(b.totaalInclCenten).toBe(5500);
   });
 
   test('volledige korting geeft 0 en geen termijnen of toeslag', () => {
@@ -203,7 +220,8 @@ describe('abonnement en termijnen', () => {
 
     const b = berekenBestelling(invoer({ kortingscode: 'KERST' }), data, nu);
 
-    expect([b.totaalInclCenten, b.nuTeBetalenCenten, b.termijnToeslagCenten]).toEqual([0, 0, 0]);
+    expect([b.totaalInclCenten, b.nuTeBetalenCenten]).toEqual([0, 0]);
+    expect(b.regels.some((r) => r.soort === 'TOESLAG')).toBe(false);
     expect(b.termijnen).toEqual([]);
   });
 });

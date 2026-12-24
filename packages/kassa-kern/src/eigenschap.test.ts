@@ -114,7 +114,7 @@ describe(`eigenschappen van ${AANTAL_BESTELLINGEN} willekeurige bestellingen`, (
     const { prijsWeergave } = b.verkoper;
     expect(netto).toBe(prijsWeergave === 'INCL' ? b.totaalInclCenten : b.totaalExclCenten);
     if (b.termijnen?.length) {
-      expect(som(b.termijnen)).toBe(b.totaalInclCenten + (b.termijnToeslagCenten ?? 0));
+      expect(som(b.termijnen)).toBe(b.totaalInclCenten);
     }
   });
 

@@ -17,8 +17,6 @@ export interface Factuur {
   totaalExclCenten: number;
   totaalBtwCenten: number;
   totaalInclCenten: number;
-  /** Staat buiten de totalen, zie de specificatie. */
-  termijnToeslagCenten: number;
   verwijstNaar?: string;
 }
 
@@ -69,7 +67,6 @@ export function maakFactuur(
     totaalExclCenten: bestelling.totaalExclCenten,
     totaalBtwCenten: bestelling.totaalBtwCenten,
     totaalInclCenten: bestelling.totaalInclCenten,
-    termijnToeslagCenten: bestelling.termijnToeslagCenten ?? 0,
   };
 }
 
@@ -110,7 +107,6 @@ export function maakCreditfactuur(factuur: Factuur, nummer: number, nu: Date): F
     totaalExclCenten: min(factuur.totaalExclCenten),
     totaalBtwCenten: min(factuur.totaalBtwCenten),
     totaalInclCenten: min(factuur.totaalInclCenten),
-    termijnToeslagCenten: min(factuur.termijnToeslagCenten),
     verwijstNaar: factuur.nummer,
   };
 }

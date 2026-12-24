@@ -39,7 +39,7 @@ export interface BestelGegevens {
   gebruikDoorKlant: number;
 }
 
-export type RegelSoort = 'HOOFD' | 'KASSAKOOPJE' | 'START';
+export type RegelSoort = 'HOOFD' | 'KASSAKOOPJE' | 'START' | 'TOESLAG';
 
 interface Basisregel {
   soort: RegelSoort;
@@ -75,7 +75,6 @@ export interface Bestelling {
   nuTeBetalenCenten: number;
   eersteIncassoOp?: Date;
   termijnen?: number[];
-  termijnToeslagCenten?: number;
   upsell?: Upsell;
   upsellStand: UpsellStand;
   bovenliggendeBestellingId?: string;
@@ -130,6 +129,10 @@ function bouwRegels(invoer: BestelInvoer, aanbod: Aanbod): Basisregel[] {
     }
     return maakRegel('KASSAKOOPJE', koopje.naam, 1, koopje.prijsCenten, koopje.btwTarief);
   });
+  if (aanbod.soort === 'TERMIJNEN' && aanbod.termijnToeslagCenten) {
+    const toeslag = aanbod.termijnToeslagCenten;
+    return [hoofd, ...koopjes, maakRegel('TOESLAG', 'Termijntoeslag', 1, toeslag, btwTarief)];
+  }
   if (aanbod.soort !== 'ABONNEMENT' || !aanbod.eenmaligeStartCenten || !aanbod.startBtwTarief) {
     return [hoofd, ...koopjes];
   }
@@ -139,7 +142,7 @@ function bouwRegels(invoer: BestelInvoer, aanbod: Aanbod): Basisregel[] {
 }
 
 function kortingsbasis(regel: Basisregel): number {
-  return regel.soort === 'START' ? 0 : regel.regelTotaalCenten;
+  return regel.soort === 'START' || regel.soort === 'TOESLAG' ? 0 : regel.regelTotaalCenten;
 }
 
 function bepaalKorting(
@@ -172,23 +175,22 @@ function bepaalKorting(
 
 type Betaalplan = Pick<
   Bestelling,
-  'nuTeBetalenCenten' | 'eersteIncassoOp' | 'termijnen' | 'termijnToeslagCenten'
+  'nuTeBetalenCenten' | 'eersteIncassoOp' | 'termijnen'
 >;
 
-function termijnPlan(totaal: number, aantal: number, toeslag: number): Betaalplan {
+function termijnPlan(totaal: number, aantal: number): Betaalplan {
   if (totaal === 0) {
-    return { nuTeBetalenCenten: 0, termijnen: [], termijnToeslagCenten: 0 };
+    return { nuTeBetalenCenten: 0, termijnen: [] };
   }
-  const bedrag = eisCenten(totaal + toeslag, 'totaal met toeslag');
-  const rest = bedrag % aantal;
-  const basis = (bedrag - rest) / aantal;
+  const rest = totaal % aantal;
+  const basis = (totaal - rest) / aantal;
   const termijnen = Array.from({ length: aantal }, (_, i) => (i === 0 ? basis + rest : basis));
-  return { nuTeBetalenCenten: basis + rest, termijnen, termijnToeslagCenten: toeslag };
+  return { nuTeBetalenCenten: basis + rest, termijnen };
 }
 
 function betaalplan(aanbod: Aanbod, regels: Bestelregel[], totaal: number, nu: Date): Betaalplan {
   if (aanbod.soort === 'TERMIJNEN') {
-    return termijnPlan(totaal, aanbod.aantalTermijnen, aanbod.termijnToeslagCenten ?? 0);
+    return termijnPlan(totaal, aanbod.aantalTermijnen);
   }
   if (aanbod.soort === 'ABONNEMENT' && aanbod.proefDagen) {
     // Tijdens de proef betaalt de klant alleen wat eenmalig is: de start en de kassakoopjes.
@@ -228,8 +230,12 @@ export function berekenBestelling(
 ): Bestelling {
   const invoer = leesInvoer(ruweInvoer);
   const aanbod = leesAanbod(invoer, gegevens);
-  const basis = bouwRegels(invoer, aanbod);
-  const korting = bepaalKorting(invoer, gegevens, somVan(basis, kortingsbasis), nu);
+  const alle = bouwRegels(invoer, aanbod);
+  const kortbaar = somVan(alle, kortingsbasis);
+  const korting = bepaalKorting(invoer, gegevens, kortbaar, nu);
+  // Is alles weggekort, dan valt er niets in termijnen te betalen en vervalt de toeslag.
+  const gratis = kortbaar > 0 && korting.kortingCenten >= kortbaar;
+  const basis = gratis ? alle.filter((r) => r.soort !== 'TOESLAG') : alle;
   const { regels, btw } = prijsRegels(basis, korting.kortingCenten, gegevens.verkoper);
   const totaalInclCenten = somVan(btw, (g) => g.inclCenten);
   const verwacht = invoer.verwachtTotaalCenten;

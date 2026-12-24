@@ -120,7 +120,6 @@ describe('maakCreditfactuur', () => {
       totaalInclCenten: -20700,
       totaalExclCenten: -origineel.totaalExclCenten,
       totaalBtwCenten: -origineel.totaalBtwCenten,
-      termijnToeslagCenten: 0,
     });
     expect(credit.regels.map((r) => r.inclCenten)).toEqual(
       origineel.regels.map((r) => -r.inclCenten),
