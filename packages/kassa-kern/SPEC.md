@@ -4,7 +4,6 @@ Doel: een losse rekenkern voor een betaalpagina met kassakoopje, kortingscode, b
 
 Deze versie bevat geen echte betaalprovider, geen database en geen scherm. Alleen zuivere logica met tests, zodat de kern zonder herschrijven in een Next.js-app met Prisma en Mollie kan worden gehangen.
 
-Achtergrond: `docs/onderzoek/PLUGANDPAY-benchmark-reverse-engineering-2026-12-24.md` en `docs/onderzoek/KASSA-KERN-inventaris-2026-12-24.md`.
 
 ## Vaste regels
 
